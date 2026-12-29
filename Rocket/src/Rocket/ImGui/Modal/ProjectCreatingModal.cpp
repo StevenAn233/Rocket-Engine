@@ -47,7 +47,7 @@ namespace rke
                     if(project_dir.exists()) {
                         CORE_ERROR(u8"ProjectCreatingModal: Project dir already exists!");
                     } else {
-                        if(Project::create_files(project_dir, project_name))
+                        if(Project::generate_files(project_dir, project_name))
                         {
                             if(on_project_created_) on_project_created_(project_dir, project_name);
                             ImGui::CloseCurrentPopup();

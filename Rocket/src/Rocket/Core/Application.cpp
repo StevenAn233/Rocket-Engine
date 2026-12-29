@@ -37,11 +37,12 @@ namespace rke
     void Application::load_project(const Path& project_dir, const String& project_name)
     {
         clear_project();
-        project_ = create_scope<Project>(project_dir, project_name);
+        project_ = Project::create(project_dir, project_name);
         if(!project_) {
             CORE_ERROR(u8"Application: Failed to load project '{}'!", project_name);
             return;
         }
+
     // may modify
         ProjectLoadedEvent le{ u8"main", project_.get() };
         send_event(le);

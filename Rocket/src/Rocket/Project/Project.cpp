@@ -20,20 +20,8 @@ namespace rke
     Project::Project(Path project_dir, String project_name)
         : project_dir_(std::move(project_dir)), name_(std::move(project_name))
     {
-        if(project_dir_.empty()) {
-            CORE_ERROR(u8"Project: Empty directory! Set to engine root.");
-            project_dir_ = u8".";
-        }
-        if(name_.empty()) {
-            CORE_ERROR(u8"Project: Empty name!");
-            name_ = u8"Untitled";
-        }
         Path project_path{ project_dir_ / (name_ + s_project_extension_) };
-        Scope<ConfigReader> reader{ ConfigReader::create(project_path) };
-        if(!reader) {
-            CORE_ERROR(u8"Project: Project '{}' invalid!", project_path);
-            return;
-        }
+        CORE_ASSERT(project_path.exists(), u8"Project: '{}' not found!", project_path);
         
         assets_manager_ = create_scope<AssetsManager>(get_assets_dir());
         dylib_loader_ = create_scope<RkDylibLoader>
@@ -42,6 +30,11 @@ namespace rke
         CORE_INFO(u8"Project: Project '{}' loaded.", project_path);
 
         auto& config{ project_config_ };
+        Scope<ConfigReader> reader{ ConfigReader::create(project_path) };
+        if(!reader) {
+            CORE_ERROR(u8"Project: Project '{}' invalid!", project_path);
+            return;
+        }
         Scope<ConfigReader> config_reader{ reader->get_child(u8"Config") };
         if(config_reader) {
             Scope<ConfigReader> layers{ config_reader->get_child(u8"Physics Layers") };
@@ -73,11 +66,6 @@ namespace rke
 
     bool Project::save()
     {
-        if(!project_dir_.exists()) {
-            CORE_ERROR(u8"Project: Project dir '{}' does not exist!", project_dir_);
-            return false;
-        }
-
         Path project_path{ project_dir_ / (name_ + s_project_extension_) };
         Scope<ConfigWriter> writer{ ConfigWriter::create() };
         writer->begin_map();
@@ -245,7 +233,7 @@ namespace rke
         { post_processor_.on_viewport_resized(w, h); }
     
 // static
-    bool Project::create_files(const Path& project_dir, const String& project_name)
+    bool Project::generate_files(const Path& project_dir, const String& project_name)
     {
         if(project_dir.empty()) {
             CORE_ERROR(u8"Project: Project directory empty! Failed to create files!");
@@ -273,11 +261,11 @@ namespace rke
 
         file::write_file_string(project_dir / u8"CMakePresets.json",
             read_template(u8"CMakePresets.json.txt"));
-        file::write_file_string(project_dir / u8"MyScript.cpp",
-            read_template(u8"MyScript.cpp.txt"));
-        file::write_file_string(src_dir / u8".editorconfig",
+        file::write_file_string(project_dir / u8".editorconfig",
             read_template(u8".editorconfig.txt"));
-
+        file::write_file_string(src_dir / u8"MyScript.cpp",
+            read_template(u8"MyScript.cpp.txt"));
+        
         file::write_file_string(src_dir / u8"VignetteEffect.cpp",
             read_template(u8"VignetteEffect.cpp.txt"));
         file::write_file_string(shaders_dir / u8"vignette.rkshdr",
@@ -318,5 +306,25 @@ namespace rke
         CORE_INFO(u8"Project: Created new project '{}' at '{}'.",
             (project_name + s_project_extension_), project_dir);
         return true;
+    }
+
+    Scope<Project> Project::create(Path project_dir, String project_name)
+    {
+        if(!project_dir.exists()) {
+            CORE_ERROR(u8"Project: Directory '{}' not found!", project_dir);
+            return nullptr;
+        }
+        if(project_name.empty()) {
+            CORE_ERROR(u8"Project: Name empty!");
+            return nullptr;
+        }
+    
+        Path project_path{ project_dir / (project_name + s_project_extension_) };
+        if(!project_path.exists()) {
+            CORE_ERROR(u8"Project: '{}' not found!", project_path);
+            return nullptr;
+        }
+
+        return Scope<Project>(new Project(std::move(project_dir), std::move(project_name)));
     }
 }

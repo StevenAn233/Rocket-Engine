@@ -28,10 +28,8 @@ export namespace rke
     class RKE_API Project
     {
     public:
-        friend class Application;
         friend class ProjectSettingPanel;
 
-        Project(Path project_dir, String project_name);
         ~Project();
 
         Project(const Project&) = delete; // Only one active project
@@ -73,7 +71,10 @@ export namespace rke
         const GTexture2D* post_process(const GTexture2D* source);
         void on_viewport_resized(uint32 w, uint32 h);
 
-        static bool create_files(const Path& project_dir, const String& project_name);
+        static bool generate_files(const Path& project_dir, const String& project_name);
+        static Scope<Project> create(Path project_dir, String project_name);
+    private:
+        Project(Path project_dir, String project_name);
     private:
         static constexpr const char8* s_project_extension_{ u8".rkproj" };
 
