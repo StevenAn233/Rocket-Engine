@@ -42,15 +42,14 @@ namespace rke
             {
                 if(name_buffer_->size() > 0)
                 {
-                    String name{ str::to_char8(name_buffer_->data()) };
-                    Path project_dir{ Path(path_buffer_->data()) / name };
+                    String project_name{ str::to_char8(name_buffer_->data()) };
+                    Path project_dir{ Path(path_buffer_->data()) / project_name };
                     if(project_dir.exists()) {
                         CORE_ERROR(u8"ProjectCreatingModal: Project dir already exists!");
                     } else {
-                        Path rkproj_path{ project_dir / (name + u8".rkproj")};
-                        if(Project::create_files(rkproj_path))
+                        if(Project::create_files(project_dir, project_name))
                         {
-                            if(on_project_created_) on_project_created_(rkproj_path);
+                            if(on_project_created_) on_project_created_(project_dir, project_name);
                             ImGui::CloseCurrentPopup();
                         }
                         else CORE_ERROR(u8"ProjectCreatingModal: Failed to create_ref rkproj!");

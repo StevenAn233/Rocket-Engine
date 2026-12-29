@@ -31,8 +31,11 @@ export namespace rke
         friend class Application;
         friend class ProjectSettingPanel;
 
-        Project(const Path& rkproj_path);
+        Project(Path project_dir, String project_name);
         ~Project();
+
+        Project(const Project&) = delete; // Only one active project
+        Project(Project&&) = delete;
 
         struct Config // serialized in .rkproj file
         {
@@ -40,23 +43,20 @@ export namespace rke
             uint32 samples{};
         };
 
-        Project(const Project&) = delete; // Only one active project
-        Project(Project&&) = delete;
-
         bool save();
         void scripts_hot_reloading();
 
+        inline const Path& get_project_dir() const { return project_dir_; }
         inline const String& get_name() const { return name_; }
         inline const Config& get_config() const { return project_config_; }
-        inline const Path& get_project_dir() const { return project_dir_; }
-        inline const Path& get_rkproj_path() const { return rkproj_path_; }
+        
         inline Path get_assets_dir() const { return project_dir_ / u8"assets"; }
         inline Path get_scenes_dir() const { return project_dir_ / u8"assets" / u8"scenes"; }
 
         inline PhysicsLayers& get_physics_layers() { return project_config_.physics_layers; }
         inline const PhysicsLayers& get_physics_layers() const { return project_config_.physics_layers; }
 
-        inline void set_name(String name) { name_ = std::move(name); }
+        void set_name(String project_name);
         uint8 get_samples_shift() const;
         void set_samples(uint8 shift);
 
@@ -73,12 +73,12 @@ export namespace rke
         const GTexture2D* post_process(const GTexture2D* source);
         void on_viewport_resized(uint32 w, uint32 h);
 
-        static bool create_files(const Path& path);
+        static bool create_files(const Path& project_dir, const String& project_name);
     private:
-        Path project_dir_; // to project folder
-        Path rkproj_path_; // to .rkproj file
+        static constexpr const char8* s_project_extension_{ u8".rkproj" };
 
-        String name_{};
+        Path project_dir_; // to project folder
+        String name_;
         Config project_config_{};
 
         std::unordered_map<String, Scope<Scene>> scene_map_{};

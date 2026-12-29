@@ -16,7 +16,7 @@ export namespace rke
     class ProjectCreatingModal : public Modal
     {
     public:
-        using ProjectCreatedCallback = std::function<void(const Path&)>;
+        using ProjectCreatedCallback = std::function<void(const Path&, const String&)>;
 
         ProjectCreatingModal(String title);
 

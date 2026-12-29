@@ -34,17 +34,12 @@ namespace rke
 
     void Application::send_event(Event& e) { windows_lib_.on_event(e); }
 
-    void Application::load_project(const Path& path)
+    void Application::load_project(const Path& project_dir, const String& project_name)
     {
         clear_project();
-        if(path.empty()) return;
-        if(!path.exists()) {
-            CORE_ERROR(u8"Application: Project path '{}' invalid!", path);
-            return;
-        }
-        project_ = create_scope<Project>(path);
+        project_ = create_scope<Project>(project_dir, project_name);
         if(!project_) {
-            CORE_ERROR(u8"Application: Failed to load project '{}'!", path);
+            CORE_ERROR(u8"Application: Failed to load project '{}'!", project_name);
             return;
         }
     // may modify

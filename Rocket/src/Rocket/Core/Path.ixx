@@ -21,60 +21,66 @@ export namespace rke
     {
     public:
         Path() = default;
-        Path(const Path& p) noexcept : handle_(p) {}
-        Path(Path&& p) noexcept : handle_(std::move(p)) {}
-        Path(fs::path p) : handle_(std::move(p)) {}
-        Path(const String& s) : handle_(s.c_str()) {}
-        Path(StringView sv) : handle_(sv.data(), sv.data() + sv.size()) {}
+        Path(const Path& p) noexcept : fspath_(p) {}
+        Path(Path&& p) noexcept : fspath_(std::move(p)) {}
+        Path(fs::path p) : fspath_(std::move(p)) {}
+        Path(const String& s) : fspath_(s.c_str()) {}
+        Path(StringView sv) : fspath_(sv.data(), sv.data() + sv.size()) {}
         template<Size N>
-        Path(const char8 (&s)[N]) : handle_(s) {}
-        explicit Path(const char8* s) : handle_(s) {}
+        Path(const char8 (&s)[N]) : fspath_(s) {}
+        explicit Path(const char8* s) : fspath_(s) {}
 
         constexpr Path& operator=(const Path& other) noexcept
         {
-            handle_ = other.handle_;
+            fspath_ = other.fspath_;
             return *this;
         }
+
         constexpr Path& operator=(Path&& other) noexcept
         {
-            handle_ = std::move(other.handle_);
+            fspath_ = std::move(other.fspath_);
             return *this;
         }
 
-        String string() const { return String(handle_.u8string()); }
+        inline String string() const { return String(fspath_.u8string()); }
 
         // for io/file reading
-        operator const fs::path&() const { return handle_; }
-        const fs::path& get() const { return handle_; }
+        inline operator const fs::path&() const { return fspath_; }
+        inline const fs::path& get() const { return fspath_; }
 
-        bool empty() const { return handle_.empty(); }
-        Path stem () const { return Path(handle_.stem()); }
-        Path extension  () const { return Path(handle_.extension  ()); }
-        Path filename   () const { return Path(handle_.filename   ()); }
-        Path parent_path() const { return Path(handle_.parent_path()); }
+        inline bool empty() const { return fspath_.empty(); }
+        inline Path stem () const { return Path(fspath_.stem()); }
+        inline Path extension  () const { return Path(fspath_.extension  ()); }
+        inline Path filename   () const { return Path(fspath_.filename   ()); }
+        inline Path parent_path() const { return Path(fspath_.parent_path()); }
+
         template<Size N>
-        Path& replace_extension(const char8 (&s)[N])
+        inline Path& replace_extension(const char8 (&s)[N])
         {
-            handle_.replace_extension(fs::path(s));
+            fspath_.replace_extension(fs::path(s));
             return *this;
         }
-        Path& replace_extension(const String& s)
+
+        inline Path& replace_extension(const String& s)
         {
-            handle_.replace_extension(s.get());
+            fspath_.replace_extension(s.get());
             return *this;
         }
-        void clear() noexcept { handle_.clear(); }
 
-        Path operator/(const Path& other) const
-            { return Path(handle_ / other.handle_); }
-        Path& operator/=(const Path& other)
-            { handle_ /= other.handle_; return *this;  }
+        inline void clear() noexcept { fspath_.clear(); }
 
-        bool operator==(const Path& other) const { return handle_ == other.handle_; }
+        inline Path operator/(const Path& other) const
+            { return Path(fspath_ / other.fspath_); }
+        inline Path& operator/=(const Path& other)
+            { fspath_ /= other.fspath_; return *this;  }
 
-        bool exists() const { return fs::exists(handle_); }
+        inline bool operator==(const Path& other) const { return fspath_ == other.fspath_; }
+
+    // may modify
+        inline bool exists() const { return fs::exists(fspath_); }
+        inline bool is_empty_dir() const { return fs::is_empty(fspath_); }
     private:
-        fs::path handle_{};
+        fs::path fspath_{};
     }; 
 }
 

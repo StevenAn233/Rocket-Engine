@@ -14,8 +14,13 @@ namespace rke
     void EditorSettingPanel::save_to(ConfigWriter& writer)
     {
         Project* project{ owner_->context_ };
-        writer.write(u8"Last Project Path",
-            project ? project->get_rkproj_path().string() : String{});
+        if(project) {
+            writer.begin_map(u8"Last Project");
+            writer.write(u8"Directory", project->get_project_dir().string());
+            writer.write(u8"Name", project->get_name());
+            writer.end_map();
+        }
+
         auto* scene_edit{ owner_->scene_edit_ };
         writer.write(u8"Scene Edit", scene_edit ? scene_edit->get_name() : String{});
 
@@ -31,8 +36,12 @@ namespace rke
             CORE_ERROR(u8"EditorSettingPanel: Reader format incorrect!");
             return;
         }
-        Path proj_dir{ reader.get_at(u8"Last Project Path", String{}) };
-        app().load_project(proj_dir);
+        auto project_data{ reader.get_child(u8"Last Project") };
+        if(project_data) {
+            String project_dir{ project_data->get_at(u8"Directory", String{}) };
+            String project_name{ project_data->get_at(u8"Name", String{}) };
+            app().load_project(project_dir, project_name);
+        }
 
         String scene_edit_name{ reader.get_at(u8"Scene Edit", String{}) };
         owner_->load_scene_edit(scene_edit_name);

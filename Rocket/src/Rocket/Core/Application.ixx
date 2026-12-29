@@ -46,7 +46,7 @@ export namespace rke
         void run();
         
         void send_event(Event& e);
-        void load_project(const Path& path);
+        void load_project(const Path& project_dir, const String& project_name);
         void clear_project();
 
         inline RenderCommand& render_command() { return *render_command_; }

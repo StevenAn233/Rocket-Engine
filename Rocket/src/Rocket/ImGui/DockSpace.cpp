@@ -27,7 +27,8 @@ namespace rke
         panel_registry_.deserialize_from(*(reader.get()));
 
         project_creating_modal_.set_project_created_callback
-        ([this](const Path& rkproj_path) { app().load_project(rkproj_path); });
+        ([this](const Path& project_dir, const String& project_name)
+            { app().load_project(project_dir, project_name); });
 
         modal_registry_.register_modal(&project_creating_modal_,
         {[this]() -> bool {
@@ -228,11 +229,15 @@ namespace rke
 
     void DockSpace::open_project(const Window& window)
     {
-        String str{ file::dialogs::open_file (
+        Path project_path{ file::dialogs::open_file (
             u8"Rocket Project (*.rkproj)|*.rkproj|",
             window.get_context()
         )};
-        if(!str.empty()) app().load_project(Path(str));
+        if(!project_path.empty()) {
+            String project_name{ project_path.stem().string() };
+            Path project_dir{ project_path.parent_path() };
+            app().load_project(project_dir, project_name);
+        }
     }
 
     void DockSpace::save_project()
