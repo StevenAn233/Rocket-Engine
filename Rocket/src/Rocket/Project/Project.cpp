@@ -37,7 +37,7 @@ namespace rke
         
         assets_manager_ = create_scope<AssetsManager>(get_assets_dir());
         dylib_loader_ = create_scope<RkDylibLoader>
-            (project_dir_ / u8"bin" / RKE_CONFIG_NAME, name_);
+            (project_dir_ / u8"bin" / RKE_CONFIG_NAME);
         scripts_hot_reloading();
         CORE_INFO(u8"Project: Project '{}' loaded.", project_path);
 
@@ -104,13 +104,19 @@ namespace rke
 
         writer->end_map();
         writer->push_to_file(project_path);
+
+    // may modify(client could've modified the file)
+        String cmake_content{ read_template(u8"CMakeLists.txt.txt") };
+        cmake_content.replace_search_by(u8"%{ProjectName}", name_);
+        file::write_file_string(project_dir_ / u8"CMakeLists.txt", cmake_content);
+
         CORE_INFO(u8"Project: Project '{}' saved.", project_path);
         return true;
     }
 
     void Project::scripts_hot_reloading()
     {
-        Scope<RkDylib> dylib{ dylib_loader_->load_fresh() };
+        Scope<RkDylib> dylib{ dylib_loader_->load_fresh(name_) };
         if(!dylib) {
             CORE_ERROR(u8"Project: Failed to load dylib!");
             return;
@@ -143,9 +149,7 @@ namespace rke
     }
 
     void Project::set_name(String project_name)
-    {
-        name_ = std::move(project_name);
-    }
+        { name_ = std::move(project_name); }
 
     uint8 Project::get_samples_shift() const
     {

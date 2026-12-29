@@ -28,10 +28,7 @@ namespace rke
         using ScriptsGetter = void (*)(ScriptsView*);
         using EffectsGetter = void (*)(EffectsView*);
 
-        if(path.empty()) {
-            CORE_ERROR(u8"WindowsRkDylib: Dylib path empty!");
-            return;
-        }
+        if(path.empty()) return;
         handle_ = LoadLibraryW(path.get().c_str());
         if(!handle_) {
             CORE_ERROR(u8"WindowsRkDylib: "
@@ -86,16 +83,15 @@ namespace rke
 // RkDylibLoader
     StringView RkDylibLoader::dylib_postfix() { return u8".dll"; }
 
-    Scope<RkDylib> RkDylibLoader::load_fresh()
+    Scope<RkDylib> RkDylibLoader::load_fresh(const String& dylib_name)
     {
-        auto dylib{ create_scope<WindowsRkDylib>(copy_dylib_file()) };
+        auto dylib{ create_scope<WindowsRkDylib>(copy_dylib_file(dylib_name)) };
         if(dylib && dylib->handle_)
         {
             prune_temp_files();
             reload_count_++;
             return dylib;
         }
-        CORE_ERROR(u8"RkDylibLoader: Failed to load dylib!");
         return nullptr;
     }
 }
