@@ -81,7 +81,7 @@ namespace rke
 
     // Create physics world
         b2WorldDef world_def{ b2DefaultWorldDef() };
-        world_def.gravity = to_b2_gravity(get_plane(), get_gravity().val());
+        world_def.gravity = to_b2_gravity(get_plane(), get_gravity());
 
         physics_world_ = b2CreateWorld(&world_def);
         b2World_SetPreSolveCallback(physics_world_,
@@ -107,7 +107,7 @@ namespace rke
     {
         if(empty()) return;
 
-        b2Vec2 gravity{ to_b2_gravity(get_plane(), get_gravity().val()) };
+        b2Vec2 gravity{ to_b2_gravity(get_plane(), get_gravity()) };
         if(gravity != b2World_GetGravity(physics_world_))
             b2World_SetGravity(physics_world_, gravity);
         

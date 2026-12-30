@@ -45,9 +45,6 @@ export import AnimationEditorPanel;
 export import SceneHierarchyPanel;
 export import ProjectSettingPanel;
 
-export import Gravity;
-export import PhysicsLayers;
-
 export import AssetAccess;
 export import AssetsManager;
 export import Shader;
@@ -74,6 +71,7 @@ export import Scene;
 export import SceneCamera;
 export import SceneSerializer;
 export import Components;
+export import PhysicsLayers;
 
 export import Script;
 export import ScriptAccess;

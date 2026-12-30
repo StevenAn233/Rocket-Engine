@@ -10,7 +10,6 @@ export module PhysicsEngine2D:Base;
 
 import Types;
 import Plane;
-import Gravity;
 import EntityAccess;
 import HeapManager;
 
@@ -29,16 +28,14 @@ export namespace rke
         virtual bool empty() const = 0;
         virtual void apply_force(EntityHandle entity, glm::vec2 force) = 0;
 
-        inline void set_gravity(glm::vec3 val) { gravity_.ref() = val; }
-
-        inline void set_plane(glm::vec4 plane)
-            { plane_ = Plane(plane); plane_dirty_ = true; }
-        inline void set_plane(glm::vec3 axis) { set_plane(glm::vec4(axis, 0.0f)); }
+        inline void set_plane(Plane plane)
+            { plane_ = std::move(plane); plane_dirty_ = true; }
+        inline void set_plane(glm::vec3 axis) { set_plane(Plane(axis)); }
+        inline void set_gravity(glm::vec3 gravity) { gravity_ = gravity; }
 
         inline const Plane& get_plane() const { return plane_; }
         inline Plane& get_plane() { return plane_; }
-        inline const Gravity& get_gravity() const { return gravity_; }
-        inline Gravity& get_gravity() { return gravity_; }
+        inline glm::vec3 get_gravity() const { return gravity_; }
 
         inline const std::vector<Contact>& get_begin_contacts_solid() const
             { return begin_contacts_solid_; }
@@ -67,6 +64,6 @@ export namespace rke
         Scene* owner_;
         Plane plane_{ glm::vec3(0.0f, 0.0f, 1.0f) };
         bool plane_dirty_{ false };
-        Gravity gravity_{};
+        glm::vec3 gravity_{ 0.0f, -9.81f, 0.0f };
     };
 }

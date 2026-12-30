@@ -309,13 +309,13 @@ namespace rke
         {
             layout::tree_node_branch<u8"Physics">([this, physics_engine]()
             {
-                context_->mark_modified_if (
-                    layout::drag_float3_control<u8"Gravity">
-                    (
-                        physics_engine->get_gravity().ref(),
-                        0.01f, Gravity::default_val()
-                    )
-                );
+                glm::vec3 gravity{ physics_engine->get_gravity() };
+                if(layout::drag_float3_control<u8"Gravity">
+                    (gravity, 0.01f, glm::vec3(0.0f, -9.81f, 0.0f)))
+                {
+                    physics_engine->set_gravity(gravity);
+                    context_->mark_modified();
+                }
                 
                 float dist{ physics_engine->get_plane().get_distance() };
                 glm::vec3 axis{ physics_engine->get_plane().get_normal() };

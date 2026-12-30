@@ -425,8 +425,7 @@ namespace rke
         new_scene->viewport_h_ = viewport_h_;
         new_scene->viewport_w_ = viewport_w_;
 
-        glm::vec3 gval{ physics_engine_->get_gravity().val() };
-        new_scene->physics_engine_->set_gravity(gval);
+        new_scene->physics_engine_->set_gravity(physics_engine_->get_gravity());
         glm::vec3 axis{ physics_engine_->get_plane().get_normal() };
         new_scene->physics_engine_->set_plane(axis);
 
