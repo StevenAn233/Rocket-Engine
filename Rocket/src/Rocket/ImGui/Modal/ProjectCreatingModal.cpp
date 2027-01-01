@@ -40,7 +40,7 @@ namespace rke
 
             if(ImGui::Button("Create", ImVec2(120, 0)))
             {
-                if(name_buffer_->size() > 0)
+                if(strlen(static_cast<const char*>(name_buffer_->data())) > 0)
                 {
                     String project_name{ str::to_char8(name_buffer_->data()) };
                     Path project_dir{ Path(path_buffer_->data()) / project_name };

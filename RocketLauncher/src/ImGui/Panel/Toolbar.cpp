@@ -29,25 +29,25 @@ namespace rke
 
     void IconButton::render(float size)
     {
+        if(!visible_) return;
+
         bool now_disabled{ !is_enabled_() };
-        if(visible_ || !now_disabled)
-        {
-            if(now_disabled) ImGui::BeginDisabled();
+        if(now_disabled) ImGui::BeginDisabled();
 
-            ImGui::GetWindowDrawList()->AddCallback
-                (ImGui_ImplOpenGL3_DisableBindSampler, nullptr);
-            if(ImGui::ImageButton(str_id_.raw(),
-                ImTextureRef(static_cast<ImTextureID>(gtex_cache_->get_gal_id())),
-                { size, size }, { 0.0f, 1.0f }, { 1.0f, 0.0f },
-                { 0.0f, 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }
-            ))	{ if(on_click_) on_click_(this); }
-            ImGui::GetWindowDrawList()->AddCallback
-                (ImGui::GetPlatformIO().DrawCallback_SetSamplerLinear, nullptr);
+        ImGui::GetWindowDrawList()->AddCallback
+            (ImGui_ImplOpenGL3_DisableBindSampler, nullptr);
+        if(ImGui::ImageButton(str_id_.raw(),
+            ImTextureRef(static_cast<ImTextureID>(gtex_cache_->get_gal_id())),
+            { size, size }, { 0.0f, 1.0f }, { 1.0f, 0.0f },
+            { 0.0f, 0.0f, 0.0f, 0.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }
+        ))	{ if(on_click_) on_click_(this); }
+        ImGui::GetWindowDrawList()->AddCallback
+            (ImGui::GetPlatformIO().DrawCallback_SetSamplerLinear, nullptr);
 
-            if(ImGui::IsItemHovered())
-                ImGui::SetTooltip("%s", name_.raw());
-            if(now_disabled) ImGui::EndDisabled();
-        }
+        if(ImGui::IsItemHovered())
+            ImGui::SetTooltip("%s", name_.raw());
+
+        if(now_disabled) ImGui::EndDisabled();
     }
 
     void Toolbar::on_imgui_render()

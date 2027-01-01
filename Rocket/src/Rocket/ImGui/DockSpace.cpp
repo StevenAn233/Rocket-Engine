@@ -18,13 +18,17 @@ namespace rke
     {
         imgui::init(context);
 
-        if(!config_path_.exists())
-            { CORE_WARN(u8"DockSpace: File \'{}\' not found!", config_path_); return; }
-        auto reader{ ConfigReader::create(config_path_) };
-        if(!reader || !reader->is_map())
-            { CORE_WARN(u8"DockSpace: File format incorrect!"); return; }
-        flags_ = reader->get_at(u8"DockSpace Flags", 0);
-        panel_registry_.deserialize_from(*(reader.get()));
+        if(config_path_.exists())
+        {
+            auto reader{ ConfigReader::create(config_path_) };
+            if(reader && reader->is_map())
+            {
+                flags_ = reader->get_at(u8"DockSpace Flags", 0);
+                panel_registry_.deserialize_from(*(reader.get()));
+            }
+            else CORE_WARN(u8"DockSpace: File format incorrect!");
+        }
+        else CORE_WARN(u8"DockSpace: File \'{}\' not found!", config_path_);
 
         project_creating_modal_.set_project_created_callback
         ([this](const Path& project_dir, const String& project_name)
@@ -32,7 +36,8 @@ namespace rke
 
         modal_registry_.register_modal(&project_creating_modal_,
         {[this]() -> bool {
-            if(to_create_project_) {
+            if(to_create_project_)
+            {
                 to_create_project_ = false;
                 return true;
             }

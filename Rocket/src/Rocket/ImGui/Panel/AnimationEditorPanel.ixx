@@ -12,6 +12,17 @@ import Types;
 import AssetAccess;
 import AssetsManager;
 import Time;
+import GTexture;
+
+namespace rke
+{
+    struct SheetTexture
+    {
+        GTexture* gtex{};
+        float width {};
+        float height{};
+    };
+}
 
 export namespace rke
 {
@@ -34,6 +45,8 @@ export namespace rke
 
         void anim_popup(AssetsManager& am);
         bool clip_popup(const String& name);
+
+        bool clip_sheet_editing(const SheetTexture& sheet, AnimClip& clip);
     private:
         Project* context_{};
         
@@ -47,9 +60,6 @@ export namespace rke
         Size selected_frame_{ 0 };
         float sheet_zoom_{ 1.0f }; // multiplier over "fit the width"
 
-    // the preview plays the selected clip through the very same state machine
-    // the runtime uses, but on a clock of its own: the panel is drawn once per
-    // editor frame, not at the scene's fixed step
         AnimPlayState preview_{};
         Timer preview_timer_{};
     };

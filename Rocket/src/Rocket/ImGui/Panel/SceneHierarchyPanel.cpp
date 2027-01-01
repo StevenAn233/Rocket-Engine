@@ -895,7 +895,7 @@ namespace rke
                 {
                     entity.emplace<CameraComponent>();
                     entity.get_mut<CameraComponent>().camera
-                        .set_viewport(context_->get_viewport_h(), context_->get_viewport_w());
+                        .set_viewport(context_->get_viewport_w(), context_->get_viewport_h());
 
                     ImGui::CloseCurrentPopup();
                 }
